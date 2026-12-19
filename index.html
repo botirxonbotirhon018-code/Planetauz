@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050816" />
+  <title>UNIVERSE — Koinot sayohati</title>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root{--bg:#050816;--panel:rgba(9,16,38,.82);--line:rgba(160,190,255,.17);--muted:#94a3c4;--cyan:#78e7ff}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#f4f7ff;font-family:'DM Sans',sans-serif}
+#app{height:100%;width:100%;position:relative;overflow:hidden;background:radial-gradient(ellipse at 57% 48%,#101b3b 0%,#070d20 42%,#030611 100%)}
+#scene{position:absolute;inset:0}canvas{display:block;width:100%;height:100%;outline:none}
+.topbar{position:absolute;z-index:5;left:0;right:0;top:0;height:76px;padding:0 34px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(160,190,255,.08);background:linear-gradient(180deg,rgba(3,6,17,.8),transparent)}
+.brand{font:700 19px 'Space Grotesk';letter-spacing:3px;color:white;text-decoration:none}.brand-mark{color:var(--cyan);font-size:23px;margin-right:8px}.brand-dot{color:var(--cyan)}.top-caption,.eyebrow{font-size:10px;letter-spacing:2.4px;color:#8191b5;font-weight:700}
+.header-actions{display:flex;align-items:center;gap:10px}.icon-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#101a34;color:white;font-size:16px;cursor:pointer}
+.mode-btn{padding:10px 14px;border:1px solid rgba(120,231,255,.32);border-radius:8px;background:rgba(27,65,93,.5);color:#b8f3ff;font:700 9px 'DM Sans';letter-spacing:1.3px;cursor:pointer;transition:.2s}.mode-btn:hover,.mode-btn.active{background:#78e7ff;color:#061024;box-shadow:0 0 22px #78e7ff44}
+.sidebar{position:absolute;z-index:3;left:34px;top:112px;width:260px;max-height:calc(100% - 165px);display:flex;flex-direction:column;pointer-events:none}.sidebar>*{pointer-events:auto}
+h1{font:600 38px/1.06 'Space Grotesk';letter-spacing:-1.8px;margin:13px 0}.sidebar h1 span{color:var(--cyan)}.intro{font-size:12px;line-height:1.7;color:#9aa9c7;margin:0 0 20px;max-width:235px}
+.destination-list{display:grid;gap:6px;overflow-y:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:#344568 transparent}
+.destination{width:100%;display:flex;align-items:center;gap:11px;text-align:left;padding:9px 10px;border:1px solid transparent;border-radius:10px;background:rgba(13,23,49,.52);color:#dbe5ff;cursor:pointer;transition:.2s;font:500 12px 'DM Sans'}
+.destination:hover,.destination.active{border-color:rgba(120,231,255,.35);background:rgba(33,64,94,.58);transform:translateX(3px)}
+.planet-dot{width:17px;height:17px;border-radius:50%;flex:none;box-shadow:inset -4px -3px 6px #0008,0 0 12px #fff2}
+.sidebar-note{margin-top:15px;color:#8191b5;font-size:9px;letter-spacing:1.8px}.live-dot{display:inline-block;width:6px;height:6px;background:#6df5c2;border-radius:50%;margin-right:7px;box-shadow:0 0 9px #6df5c2}
+.info-card{position:absolute;z-index:4;right:30px;top:50%;transform:translateY(-42%);width:280px;padding:22px;border:1px solid var(--line);border-radius:17px;background:var(--panel);backdrop-filter:blur(18px);box-shadow:0 18px 60px #0006;transition:opacity .25s,transform .25s}
+.info-card.hidden{opacity:0;pointer-events:none;transform:translate(18px,-42%)}
+.close-btn{position:absolute;right:13px;top:10px;background:none;border:0;color:#9eacc9;font-size:24px;cursor:pointer}
+.info-card h2{font:600 27px 'Space Grotesk';margin:9px 0}.info-card>p{font-size:12px;line-height:1.7;color:#a9b6d0;margin:0 0 17px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fact{padding:10px;border-radius:9px;background:#ffffff08;border:1px solid #ffffff0c}.fact small{display:block;color:#8292b3;font-size:9px;margin-bottom:5px}.fact strong{font:600 12px 'Space Grotesk'}
+.travel-btn{width:100%;margin-top:16px;padding:12px 14px;border:0;border-radius:8px;background:linear-gradient(100deg,#6ce4f5,#8ba9ff);color:#061024;font:700 10px 'DM Sans';letter-spacing:1.5px;cursor:pointer}.travel-btn span{float:right;font-size:15px;margin-top:-3px}
+.scene-hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.5px;color:#8c9bb9;white-space:nowrap;pointer-events:none}.scene-hint span{margin-right:7px}
+.scene-controls{position:absolute;right:30px;bottom:25px;display:flex;gap:7px}.control-btn{width:37px;height:37px;border-radius:10px;border:1px solid var(--line);background:#0b1530c9;color:#dce9ff;font-size:20px;cursor:pointer;backdrop-filter:blur(10px)}.control-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.bottom-status{position:absolute;left:34px;bottom:27px;font-size:9px;letter-spacing:1.5px;color:#657594}.bottom-status span{color:#6df5c2;margin-right:6px}
+.galaxy-caption{position:absolute;z-index:2;right:32px;top:94px;color:#8fa8d4;font-size:9px;letter-spacing:2px;opacity:0;transition:opacity .4s;pointer-events:none}.galaxy-caption.visible{opacity:.9}
+#loading{position:fixed;z-index:20;inset:0;background:#050816;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity .5s}.loader-orbit{width:54px;height:54px;border:1px solid #33516e;border-top:2px solid var(--cyan);border-radius:50%;animation:spin 1s linear infinite;box-shadow:0 0 25px #5deaff22}.loader-orbit:after{content:'';display:block;width:8px;height:8px;background:var(--cyan);border-radius:50%;margin:-4px auto}#loading p{font-size:10px;letter-spacing:3px;color:#8da1c5}@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:absolute;left:50%;top:88px;transform:translate(-50%,-10px);opacity:0;background:#152443;border:1px solid var(--line);padding:10px 15px;border-radius:9px;font-size:11px;color:#dceaff;transition:.25s;pointer-events:none;max-width:85%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){.topbar{height:60px;padding:0 17px}.top-caption{display:none}.mode-btn{font-size:8px;padding:9px}.sidebar{left:16px;top:78px;width:155px;max-height:calc(100% - 160px)}h1{font-size:27px}.intro{font-size:10px;margin-bottom:12px}.destination{padding:7px;font-size:10px}.planet-dot{width:13px;height:13px}.sidebar-note{font-size:8px}.info-card{right:12px;top:auto;bottom:70px;transform:none;width:min(245px,calc(100% - 190px));padding:14px}.info-card.hidden{transform:translateX(15px)}.info-card h2{font-size:20px}.info-card>p{font-size:10px;margin-bottom:10px}.fact{padding:7px}.fact strong{font-size:10px}.travel-btn{padding:10px;font-size:9px}.scene-hint{bottom:20px;font-size:8px;left:48%}.scene-controls{right:12px;bottom:17px;gap:5px}.control-btn{width:32px;height:32px}.bottom-status{left:16px;bottom:19px;font-size:7px}.galaxy-caption{right:14px;top:72px;font-size:7px}}
+@media(max-width:430px){.sidebar{width:128px}.intro{display:none}.info-card{width:calc(100% - 158px);right:9px;bottom:63px}.facts{gap:5px}.eyebrow{font-size:8px}.scene-hint{display:none}.destination{gap:7px}.brand{font-size:15px;letter-spacing:2px}.mode-btn{font-size:7px;padding:8px}}
+  </style>
+</head>
+
+<body>
+  <div id="loading">
+    <div class="loader-orbit"></div>
+    <p>KOINOT YUKLANMOQDA...</p>
+  </div>
+
+  <main id="app">
+    <header class="topbar">
+      <a class="brand" href="#"><span class="brand-mark">✦</span> UNIVERSE<span class="brand-dot">.</span></a>
+      <div class="top-caption">CHEKSIZLIK SARI SAYOHAT</div>
+      <div class="header-actions">
+        <button id="galaxyBtn" class="mode-btn" type="button">✧ BUTUN GALAKTIKA</button>
+        <button id="helpBtn" class="icon-btn" aria-label="Yordam">?</button>
+      </div>
+    </header>
+
+    <aside class="sidebar">
+      <div class="eyebrow">SAYOHAT MANZILLARI</div>
+      <h1>Koinotni<br><span>kashf et.</span></h1>
+      <p class="intro">Sayyorani tanlang, yaqinlashing va u haqidagi qiziqarli ma’lumotlarni bilib oling.</p>
+      <div class="destination-list" id="destinationList"></div>
+      <div class="sidebar-note"><span class="live-dot"></span> 3D KOINOT MUHITI</div>
+    </aside>
+
+    <section class="scene-wrap">
+      <div id="scene"></div>
+      <div class="scene-hint"><span>🖱</span> Sichqoncha bilan aylantiring · G‘ildirak bilan yaqinlashing</div>
+      <div class="scene-controls">
+        <button id="homeBtn" class="control-btn" title="Boshlang‘ich ko‘rinish">⌂</button>
+        <button id="zoomIn" class="control-btn" title="Yaqinlashtirish">＋</button>
+        <button id="zoomOut" class="control-btn" title="Uzoqlashtirish">－</button>
+      </div>
+    </section>
+
+    <section class="info-card" id="infoCard">
+      <button id="closeInfo" class="close-btn" aria-label="Yopish">×</button>
+      <div class="eyebrow" id="infoType">SAYYORA</div>
+      <h2 id="infoName">Yer</h2>
+      <p id="infoDesc">Koinot bo‘ylab sayohatni boshlang.</p>
+      <div class="facts" id="facts"></div>
+      <button id="travelBtn" class="travel-btn">YAQINROQ BORISH <span>↗</span></button>
+    </section>
+
+    <div class="galaxy-caption" id="galaxyCaption">SOMON YO‘LI · SPIRAL GALAKTIKA</div>
+    <div class="bottom-status"><span>●</span> 3D SIMULYATSIYA · O‘RGANISH VA KASHFIYOT</div>
+    <div class="toast" id="toast"></div>
+  </main>
+
+  <script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// UNIVERSE: yengilroq render, protsedurali teksturalar va ikkita ko‘rish rejimi.
+const host=document.getElementById('scene');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x030611);
+const camera=new THREE.PerspectiveCamera(48,host.clientWidth/host.clientHeight,.1,2400);
+camera.position.set(0,54,112);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
+renderer.setSize(host.clientWidth,host.clientHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.18;
+host.appendChild(renderer.domElement);
+
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;
+controls.dampingFactor=.055;
+controls.minDistance=7;
+controls.maxDistance=850;
+controls.maxPolarAngle=Math.PI*.88;
+
+scene.add(new THREE.AmbientLight(0x8da9df,.75));
+const keyLight=new THREE.PointLight(0xffffff,2.4,700);
+keyLight.position.set(0,0,0);
+scene.add(keyLight);
+
+const solarGroup=new THREE.Group();
+scene.add(solarGroup);
+const galaxyGroup=new THREE.Group();
+galaxyGroup.visible=false;
+scene.add(galaxyGroup);
+
+function addGlow(parent,color,size,opacity=1){
+ const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture(color),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity}));
+ sprite.scale.set(size,size,1);
+ parent.add(sprite);
+ return sprite;
+}
+function glowTexture(color){
+ const c=document.createElement('canvas');c.width=c.height=128;
+ const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);
+ g.addColorStop(0,'#ffffff');g.addColorStop(.12,colorHex(color));g.addColorStop(.38,colorHex(color)+'88');g.addColorStop(1,colorHex(color)+'00');
+ x.fillStyle=g;x.fillRect(0,0,128,128);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+function colorHex(c){return '#'+c.toString(16).padStart(6,'0')}
+function planetTexture(base,light,seed=1){
+ const c=document.createElement('canvas');c.width=512;c.height=256;
+ const x=c.getContext('2d');
+ const grad=x.createLinearGradient(0,0,0,256);grad.addColorStop(0,light);grad.addColorStop(.5,base);grad.addColorStop(1,'#171b2b');
+ x.fillStyle=grad;x.fillRect(0,0,512,256);
+ let n=seed*9187+17;
+ const rand=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296};
+ for(let i=0;i<420;i++){
+  const y=rand()*256,r=2+rand()*18;
+  x.globalAlpha=.035+rand()*.1;x.fillStyle=rand()>.5?'#ffffff':'#050914';
+  x.beginPath();x.ellipse(rand()*512,y,r,r*.25,rand(),0,Math.PI*2);x.fill();
+ }
+ x.globalAlpha=1;
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+
+// Background stars.
+{
+ const count=2600,positions=new Float32Array(count*3),colors=new Float32Array(count*3);
+ const palette=[new THREE.Color(0xffffff),new THREE.Color(0x9fcaff),new THREE.Color(0xffd7b0)];
+ for(let i=0;i<count;i++){
+  const r=260+Math.random()*700,a=Math.random()*Math.PI*2,z=(Math.random()-.5)*500;
+  positions[i*3]=Math.cos(a)*r;positions[i*3+1]=z;positions[i*3+2]=Math.sin(a)*r;
+  const col=palette[Math.floor(Math.random()*palette.length)];
+  colors[i*3]=col.r;colors[i*3+1]=col.g;colors[i*3+2]=col.b;
+ }
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));geo.setAttribute('color',new THREE.BufferAttribute(colors,3));
+ scene.add(new THREE.Points(geo,new THREE.PointsMaterial({size:1.35,vertexColors:true,transparent:true,opacity:.85,sizeAttenuation:true})));
+}
+
+// Milky Way spiral galaxy: fewer, brighter points for a clear overall silhouette.
+function buildGalaxy(){
+ const count=26000,positions=new Float32Array(count*3),colors=new Float32Array(count*3);
+ const arms=4;
+ for(let i=0;i<count;i++){
+  const arm=i%arms,rad=Math.pow(Math.random(),.58)*190;
+  const angle=arm/arms*Math.PI*2+rad*.047+(Math.random()-.5)*.22;
+  const spread=(Math.random()-.5)*(rad*.11+2);
+  const x=Math.cos(angle)*rad+Math.cos(angle+Math.PI/2)*spread;
+  const z=Math.sin(angle)*rad+Math.sin(angle+Math.PI/2)*spread;
+  const y=(Math.random()-.5)*(5+rad*.075);
+  positions[i*3]=x;positions[i*3+1]=y;positions[i*3+2]=z;
+  const mix=Math.random();
+  const c=mix<.58?new THREE.Color(0x8caeff):mix<.83?new THREE.Color(0xd6b7ff):new THREE.Color(0xffd8b0);
+  const fade=.48+Math.random()*.52;
+  colors[i*3]=c.r*fade;colors[i*3+1]=c.g*fade;colors[i*3+2]=c.b*fade;
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+ geo.setAttribute('color',new THREE.BufferAttribute(colors,3));
+ galaxyGroup.add(new THREE.Points(geo,new THREE.PointsMaterial({size:1.25,vertexColors:true,transparent:true,opacity:.9,sizeAttenuation:true})));
+ const core=new THREE.Mesh(new THREE.SphereGeometry(15,32,20),new THREE.MeshBasicMaterial({color:0x9d8bd9,transparent:true,opacity:.12}));
+ core.scale.set(1,.16,1);galaxyGroup.add(core);
+ const marker=new THREE.Group();marker.position.set(104,2,-31);galaxyGroup.add(marker);
+ const dot=new THREE.Mesh(new THREE.SphereGeometry(2.1,18,12),new THREE.MeshBasicMaterial({color:0x7ceaff}));marker.add(dot);addGlow(marker,0x57dfff,17,.85);
+ const ring=new THREE.Mesh(new THREE.RingGeometry(3.4,3.7,48),new THREE.MeshBasicMaterial({color:0x8cecff,side:THREE.DoubleSide,transparent:true,opacity:.9}));ring.rotation.x=-Math.PI/2;marker.add(ring);
+ galaxyGroup.userData.marker=marker;
+ // A few colored nebula clouds, kept subtle to keep stars visible.
+ for(let i=0;i<7;i++){const n=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),new THREE.MeshBasicMaterial({color:[0x4d62c8,0x984f9b,0x397da8][i%3],transparent:true,opacity:.035,depthWrite:false}));const a=i/7*Math.PI*2,r=65+(i%3)*28;n.position.set(Math.cos(a)*r,(i%2?3:-3),Math.sin(a)*r);n.scale.set(18,3,9);galaxyGroup.add(n)}
+}
+buildGalaxy();
+
+// Solar system scene.
+const planets=[
+{id:'sun',name:'Quyosh',type:'YULDUZ',color:0xffb84a,size:7.2,distance:0,desc:'Quyosh — Quyosh tizimining markazidagi yulduz. Uning yorug‘ligi va issiqligi Yerda hayot mavjud bo‘lishi uchun juda muhim.',facts:[['Turi','Yulduz'],['Yoshi','~4,6 mlrd yil'],['Harorati','~5 500 °C'],['Masofa','Markaz']]},
+{id:'mercury',name:'Merkuriy',type:'SAYYORA',color:0x9b9b91,size:1.05,distance:12,desc:'Quyoshga eng yaqin va Quyosh tizimidagi eng kichik sayyora. Uning yuzasida ko‘plab kraterlar bor.',facts:[['Quyoshdan','57,9 mln km'],['Yil','88 kun'],['Yo‘ldosh','0'],['Turi','Toshli']]},
+{id:'venus',name:'Venera',type:'SAYYORA',color:0xe6b878,size:1.8,distance:19,desc:'Venera juda qalin atmosferaga ega. Kuchli issiqxona effekti sababli u Quyosh tizimidagi eng issiq sayyoradir.',facts:[['Quyoshdan','108 mln km'],['Yil','225 kun'],['Yo‘ldosh','0'],['Harorat','~465 °C']]},
+{id:'earth',name:'Yer',type:'SAYYORA',color:0x398ce8,size:2,distance:27,desc:'Yer — bizning uyimiz. Hozircha hayot mavjudligi ma’lum bo‘lgan yagona sayyora. Unda okeanlar, qit’alar va atmosfera bor.',facts:[['Quyoshdan','149,6 mln km'],['Yil','365 kun'],['Yo‘ldosh','1'],['Yoshi','~4,54 mlrd yil']]},
+{id:'moon',name:'Oy',type:'TABIIY YO‘LDOSH',color:0xb8bdc8,size:.55,distance:30.3,desc:'Oy Yerning tabiiy yo‘ldoshi. U okeanlardagi suv ko‘tarilishi va qaytishiga ham ta’sir ko‘rsatadi.',facts:[['Yerdan','~384 400 km'],['Aylanish','~27,3 kun'],['Turi','Yo‘ldosh'],['Atmosfera','Juda siyrak']]},
+{id:'mars',name:'Mars',type:'SAYYORA',color:0xd66b4d,size:1.45,distance:38,desc:'Mars qizg‘ish ko‘rinishi sababli “Qizil sayyora” deb ataladi. Olimlar uning qadimiy muhitini o‘rganmoqda.',facts:[['Quyoshdan','227,9 mln km'],['Yil','687 kun'],['Yo‘ldosh','2'],['Rangi','Qizg‘ish']]},
+{id:'jupiter',name:'Yupiter',type:'SAYYORA',color:0xd6ae8b,size:5.2,distance:57,desc:'Yupiter — Quyosh tizimidagi eng katta sayyora. Unda ulkan bo‘ronlar, jumladan Buyuk Qizil Dog‘ mavjud.',facts:[['Quyoshdan','778 mln km'],['Yil','11,9 yil'],['Yo‘ldosh','Ko‘p'],['Turi','Gaz giganti']]},
+{id:'saturn',name:'Saturn',type:'SAYYORA',color:0xd9c28e,size:4.3,distance:79,desc:'Saturn o‘zining yorqin halqalari bilan mashhur. Halqalar asosan muz va tosh bo‘laklaridan tashkil topgan.',facts:[['Quyoshdan','1,43 mlrd km'],['Yil','29,4 yil'],['Yo‘ldosh','Ko‘p'],['Turi','Gaz giganti']]},
+{id:'uranus',name:'Uran',type:'SAYYORA',color:0x8bd6dc,size:3.1,distance:100,desc:'Uran muz giganti bo‘lib, o‘z o‘qi atrofida deyarli yonboshlab aylanadi.',facts:[['Quyoshdan','2,87 mlrd km'],['Yil','84 yil'],['Yo‘ldosh','Ko‘p'],['Turi','Muz giganti']]},
+{id:'neptune',name:'Neptun',type:'SAYYORA',color:0x416de0,size:3,distance:119,desc:'Neptun Quyoshdan eng uzoqdagi asosiy sayyora. Unda juda kuchli shamollar kuzatiladi.',facts:[['Quyoshdan','4,5 mlrd km'],['Yil','165 yil'],['Yo‘ldosh','Ko‘p'],['Turi','Muz giganti']]},
+{id:'iss',name:'Xalqaro kosmik stansiya',type:'KOSMIK STANSIYA',color:0xc4d5e8,size:1.1,distance:31.5,desc:'Xalqaro kosmik stansiya — Yer orbitasidagi ilmiy laboratoriya. SpaceX stansiyaga ekipaj va yuk yetkazishda qatnashadi; stansiya Ilon Maskka tegishli emas.',facts:[['Orbitasi','Yer atrofida'],['Vazifasi','Tadqiqot'],['Ekipaj','Xalqaro'],['SpaceX','Transport']]}
+];
+
+const objects=new Map(),pickables=[];
+const sun=new THREE.Mesh(new THREE.SphereGeometry(7.2,48,32),new THREE.MeshBasicMaterial({color:0xffc05a,map:planetTexture('#f8a735','#fff0b0',4)}));
+solarGroup.add(sun);objects.set('sun',sun);pickables.push(sun);addGlow(sun,0xffb44c,25,.8);
+
+const orbitMat=new THREE.LineBasicMaterial({color:0x7890b9,transparent:true,opacity:.24});
+for(const p of planets.filter(p=>p.distance>0&&!['moon','iss'].includes(p.id))){
+ const pts=[];for(let i=0;i<180;i++){const a=i/180*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a)*p.distance,0,Math.sin(a)*p.distance))}
+ const line=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),orbitMat);solarGroup.add(line);
+}
+
+for(const p of planets.filter(p=>!['sun','iss','moon'].includes(p.id))){
+ const mat=new THREE.MeshStandardMaterial({color:p.color,roughness:.86,metalness:.02,map:planetTexture('#'+p.color.toString(16).padStart(6,'0'),'#b6b5ad',p.distance*4)});
+ const mesh=new THREE.Mesh(new THREE.SphereGeometry(p.size,40,28),mat);mesh.userData.id=p.id;solarGroup.add(mesh);objects.set(p.id,mesh);pickables.push(mesh);
+ if(p.id==='earth'){const cloud=new THREE.Mesh(new THREE.SphereGeometry(2.035,32,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.09,wireframe:true}));mesh.add(cloud)}
+ if(p.id==='saturn'){const rings=new THREE.Group();for(let i=0;i<4;i++){const r=new THREE.Mesh(new THREE.RingGeometry(5.0+i*.55,5.45+i*.55,96),new THREE.MeshStandardMaterial({color:[0xcbb58e,0x8e806e,0xe0d0aa,0x9f927c][i],side:THREE.DoubleSide,transparent:true,opacity:.62-i*.07,roughness:1}));r.rotation.x=-Math.PI/2.25;rings.add(r)}mesh.add(rings)}
+}
+
+const moon=new THREE.Mesh(new THREE.SphereGeometry(.55,28,20),new THREE.MeshStandardMaterial({color:0xb8bdc8,map:planetTexture('#aaaeb6','#e1e1e1',8),roughness:1}));
+solarGroup.add(moon);objects.set('moon',moon);pickables.push(moon);
+
+// Simplified but recognizable ISS model: central truss, modules and solar arrays.
+const station=new THREE.Group();
+const metal=new THREE.MeshStandardMaterial({color:0xdde5ed,metalness:.7,roughness:.32});
+const beam=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,7,10),metal);
+beam.rotation.z=Math.PI/2;station.add(beam);
+
+for(const side of [-1,1]){
+ const wing=new THREE.Group();
+ const panel=new THREE.Mesh(new THREE.BoxGeometry(3.4,.08,1.65),new THREE.MeshStandardMaterial({color:0x245eaa,metalness:.3,roughness:.5}));
+ wing.add(panel);
+ for(let j=-1;j<=1;j+=2){
+  const stripe=new THREE.Mesh(new THREE.BoxGeometry(3.3,.09,.035),new THREE.MeshBasicMaterial({color:0x8bbcff}));
+  stripe.position.z=j*.42;wing.add(stripe);
+ }
+ wing.position.x=side*2.6;station.add(wing);
+ const module=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,1.5,16),metal);
+ module.rotation.z=Math.PI/2;module.position.x=side*.65;station.add(module);
+}
+station.userData.id='iss';solarGroup.add(station);objects.set('iss',station);pickables.push(station);
+
+function makeLabel(text){
+ const c=document.createElement('canvas');c.width=320;c.height=72;
+ const x=c.getContext('2d');x.font='bold 25px Arial';x.fillStyle='#eaf4ff';x.textAlign='center';x.shadowColor='#071126';x.shadowBlur=8;x.fillText(text,160,45);
+ const tex=new THREE.CanvasTexture(c);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
+ s.scale.set(13,3,1);return s;
+}
+for(const p of planets){
+ const o=objects.get(p.id);
+ if(o){const l=makeLabel(p.name);l.position.y=(p.size||1)+2.5;o.add(l)}
+}
+
+const colorMap={sun:'#ffb84a',mercury:'#9b9b91',venus:'#e6b878',earth:'#398ce8',moon:'#b8bdc8',mars:'#d66b4d',jupiter:'#d6ae8b',saturn:'#d9c28e',uranus:'#8bd6dc',neptune:'#416de0',iss:'#c4d5e8'};
+const list=document.getElementById('destinationList');
+
+planets.forEach(p=>{
+ const b=document.createElement('button');
+ b.className='destination';
+ b.innerHTML=`<span class="planet-dot" style="background:${colorMap[p.id]}"></span>${p.name}`;
+ b.addEventListener('click',()=>{setMode('solar');select(p.id,true)});
+ list.appendChild(b);p.button=b;
+});
+
+let selected='earth',mode='solar',cameraTween=null;
+const card=document.getElementById('infoCard');
+
+function showInfo(p){
+ document.getElementById('infoType').textContent=p.type;
+ document.getElementById('infoName').textContent=p.name;
+ document.getElementById('infoDesc').textContent=p.desc;
+ document.getElementById('facts').innerHTML=p.facts.map(([a,b])=>`<div class="fact"><small>${a}</small><strong>${b}</strong></div>`).join('');
+ card.classList.remove('hidden');
+}
+function select(id,fly=false){
+ const p=planets.find(x=>x.id===id);if(!p)return;
+ selected=id;planets.forEach(x=>x.button.classList.toggle('active',x.id===id));
+ showInfo(p);if(fly)focusObject(id);
+}
+function animateCamera(pos,target){
+ cameraTween={start:camera.position.clone(),end:pos.clone(),startTarget:controls.target.clone(),endTarget:target.clone(),t:0};
+}
+function focusObject(id){
+ const o=objects.get(id);if(!o)return;
+ const target=o.getWorldPosition(new THREE.Vector3());
+ const d=id==='sun'?31:id==='jupiter'||id==='saturn'?23:id==='iss'?8:Math.max(8,(o.geometry?.parameters?.radius||1)*5.5);
+ animateCamera(target.clone().add(new THREE.Vector3(1,.62,1).normalize().multiplyScalar(d)),target);
+}
+function setMode(next){
+ mode=next;const galaxy=mode==='galaxy';
+ solarGroup.visible=!galaxy;galaxyGroup.visible=galaxy;
+ document.getElementById('galaxyBtn').classList.toggle('active',galaxy);
+ document.getElementById('galaxyBtn').textContent=galaxy?'☼ QUYOSH TIZIMI':'✧ BUTUN GALAKTIKA';
+ document.getElementById('galaxyCaption').classList.toggle('visible',galaxy);
+ if(galaxy){
+  card.classList.add('hidden');
+  animateCamera(new THREE.Vector3(0,185,260),new THREE.Vector3(0,0,0));
+  toast('Bu — Somon Yo‘li. Moviy belgi bizning Quyosh tizimimiz joylashgan hududni ko‘rsatadi.');
+ }else{
+  select(selected,false);focusObject(selected);
+ }
+}
+
+document.getElementById('galaxyBtn').addEventListener('click',()=>setMode(mode==='galaxy'?'solar':'galaxy'));
+document.getElementById('travelBtn').addEventListener('click',()=>{setMode('solar');focusObject(selected)});
+document.getElementById('closeInfo').addEventListener('click',()=>card.classList.add('hidden'));
+document.getElementById('homeBtn').addEventListener('click',()=>{
+ if(mode==='galaxy')animateCamera(new THREE.Vector3(0,185,260),new THREE.Vector3(0,0,0));
+ else animateCamera(new THREE.Vector3(0,54,112),new THREE.Vector3(0,0,0));
+});
+document.getElementById('zoomIn').addEventListener('click',()=>camera.position.lerp(controls.target,.18));
+document.getElementById('zoomOut').addEventListener('click',()=>camera.position.lerp(controls.target,-.18));
+document.getElementById('helpBtn').addEventListener('click',()=>toast('Sayyorani chapdan tanlang. “BUTUN GALAKTIKA” tugmasi Somon Yo‘lini ko‘rsatadi. Sichqoncha bilan aylantiring, g‘ildirak bilan yaqinlashing.'));
+
+function toast(t){
+ const el=document.getElementById('toast');
+ el.textContent=t;el.classList.add('show');
+ clearTimeout(toast.timer);
+ toast.timer=setTimeout(()=>el.classList.remove('show'),3600);
+}
+
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+renderer.domElement.addEventListener('click',e=>{
+ if(mode!=='solar')return;
+ const r=renderer.domElement.getBoundingClientRect();
+ pointer.x=(e.clientX-r.left)/r.width*2-1;
+ pointer.y=-((e.clientY-r.top)/r.height)*2+1;
+ raycaster.setFromCamera(pointer,camera);
+ const hit=raycaster.intersectObjects(pickables,true)[0];
+ if(hit){
+  let o=hit.object;
+  while(o&&!o.userData.id&&o.parent)o=o.parent;
+  if(o?.userData.id)select(o.userData.id,true);
+ }
+});
+
+const clock=new THREE.Clock();
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
+ sun.rotation.y+=dt*.055;
+ galaxyGroup.rotation.y+=dt*.006;
+ const orbital=planets.filter(p=>['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune'].includes(p.id));
+ for(const p of orbital){
+  const o=objects.get(p.id),a=t*(.08/Math.sqrt(p.distance/12));
+  o.position.set(Math.cos(a)*p.distance,0,Math.sin(a)*p.distance);
+  o.rotation.y+=dt*.13;
+ }
+ const ep=objects.get('earth').position,ma=t*.45;
+ moon.position.set(ep.x+Math.cos(ma)*3.3,Math.sin(ma)*.3,ep.z+Math.sin(ma)*3.3);
+ station.position.set(ep.x+Math.cos(t*.8)*4.8,1.2+Math.sin(t*1.4)*.35,ep.z+Math.sin(t*.8)*4.8);
+ station.rotation.y=t*.4;
+ if(cameraTween){
+  cameraTween.t=Math.min(1,cameraTween.t+dt*1.05);
+  const k=1-Math.pow(1-cameraTween.t,3);
+  camera.position.lerpVectors(cameraTween.start,cameraTween.end,k);
+  controls.target.lerpVectors(cameraTween.startTarget,cameraTween.endTarget,k);
+  if(cameraTween.t>=1)cameraTween=null;
+ }
+ controls.update();
+ renderer.render(scene,camera);
+}
+animate();
+select('earth',false);
+document.getElementById('loading').style.opacity='0';
+setTimeout(()=>document.getElementById('loading')?.remove(),600);
+
+window.addEventListener('resize',()=>{
+ const w=host.clientWidth,h=host.clientHeight;
+ camera.aspect=w/h;camera.updateProjectionMatrix();
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
+ renderer.setSize(w,h);
+});
+  </script>
+</body>
+</html>
